@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Primary SEO -->
+  <title>Password Generator — Free Secure Random Password Maker</title>
+  <meta name="description" content="Generate strong, secure, random passwords instantly in your browser. Free password generator with adjustable length (6–32), uppercase, lowercase, numbers & symbols. Cryptographically secure — nothing is stored or sent.">
+  <meta name="keywords" content="password generator, random password, secure password, strong password generator, free password maker, online password tool">
+  <meta name="author" content="Password Generator">
+  <meta name="robots" content="index, follow">
+  <meta name="theme-color" content="#6366f1">
+  <link rel="canonical" href="https://password.anees.me/">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Password Generator — Free Secure Random Password Maker">
+  <meta property="og:description" content="Generate strong, cryptographically secure passwords instantly in your browser. Adjustable length, character types, and a live strength meter. Nothing is stored or sent.">
+  <meta property="og:url" content="https://password.anees.me/">
+  <meta property="og:site_name" content="Password Generator">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Password Generator — Free Secure Random Password Maker">
+  <meta name="twitter:description" content="Generate strong, cryptographically secure passwords instantly in your browser. Free, private, no tracking.">
+
+  <!-- Favicon (inline SVG lock) -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236366f1'/%3E%3Cg fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='6' y='11' width='12' height='8' rx='1.5'/%3E%3Cpath d='M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11'/%3E%3C/g%3E%3C/svg%3E">
+
+  <!-- Structured data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Password Generator",
+    "description": "Free online tool to generate strong, cryptographically secure random passwords with adjustable length and character types. Runs entirely in the browser — nothing is stored or sent.",
+    "url": "https://password.anees.me/",
+    "applicationCategory": "SecurityApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    }
+  }
+  </script>
+
+
+  <style>
+    :root {
+      --accent: #7c5cff;
+      --accent-2: #22d3ee;
+      --accent-3: #f472b6;
+      --ink: #eaf0ff;
+      --muted: #8b93b5;
+      --panel: rgba(18, 20, 38, 0.55);
+      --panel-line: rgba(255, 255, 255, 0.09);
+      --field: rgba(9, 10, 24, 0.55);
+      --char-num: #22d3ee;
+      --char-sym: #f472b6;
+      --weak: #ff5d6c;
+      --medium: #ffb648;
+      --strong: #34e2b0;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; min-height: 100%; }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: #060713;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Animated aurora backdrop */
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      filter: blur(90px);
+      opacity: 0.55;
+      pointer-events: none;
+    }
+    .aurora span {
+      position: absolute;
+      display: block;
+      border-radius: 50%;
+      mix-blend-mode: screen;
+    }
+    .aurora .b1 { width: 46vw; height: 46vw; left: -6%; top: -8%;
+      background: radial-gradient(circle, #7c5cff, transparent 62%);
+      animation: drift1 18s ease-in-out infinite; }
+    .aurora .b2 { width: 42vw; height: 42vw; right: -8%; top: 4%;
+      background: radial-gradient(circle, #22d3ee, transparent 62%);
+      animation: drift2 22s ease-in-out infinite; }
+    .aurora .b3 { width: 40vw; height: 40vw; left: 24%; bottom: -14%;
+      background: radial-gradient(circle, #f472b6, transparent 62%);
+      animation: drift3 26s ease-in-out infinite; }
+
+    @keyframes drift1 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(8%,6%) scale(1.12)} }
+    @keyframes drift2 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(-7%,8%) scale(1.08)} }
+    @keyframes drift3 { 0%,100%{transform:translate(0,0) scale(1)} 50%{transform:translate(5%,-7%) scale(1.15)} }
+
+    @media (prefers-reduced-motion: reduce) {
+      .aurora span { animation: none !important; }
+      .password-field, .gen-btn, .icon-btn, .seg i, .char { transition: none !important; }
+    }
+
+    /* Card */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      background: var(--panel);
+      border: 1px solid var(--panel-line);
+      border-radius: 26px;
+      padding: 30px 28px 30px;
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      box-shadow:
+        0 30px 80px -20px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    /* Gradient hairline top accent */
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      padding: 1px;
+      background: linear-gradient(120deg, rgba(124,92,255,.6), rgba(34,211,238,.5), rgba(244,114,182,.5));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0.5;
+      pointer-events: none;
+    }
+
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .logo {
+      width: 40px; height: 40px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: 0 6px 16px -8px rgba(124, 92, 255, 0.5);
+    }
+    .logo svg { width: 20px; height: 20px; }
+    .head h1 { font-size: 1.12rem; font-weight: 700; margin: 0; letter-spacing: -0.02em; }
+    .head p { margin: 2px 0 0; font-size: 0.76rem; color: var(--muted); letter-spacing: 0.02em; }
+
+    /* Password display */
+    .output { position: relative; margin-bottom: 18px; }
+    .password-field {
+      font-family: "SF Mono", "JetBrains Mono", "Fira Code", "Consolas", ui-monospace, monospace;
+      font-size: 1.18rem;
+      line-height: 1.5;
+      background: var(--field);
+      border: 1px solid var(--panel-line);
+      border-radius: 16px;
+      padding: 16px 56px 16px 16px;
+      min-height: 62px;
+      color: var(--ink);
+      user-select: all;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      align-items: center;
+      gap: 2px 1px;
+    }
+    .char {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0.72em;
+      height: 1.72em;
+      border-radius: 6px;
+    }
+    .char.num { color: var(--char-num); background: rgba(34,211,238,.09); }
+    .char.sym { color: var(--char-sym); background: rgba(244,114,182,.09); }
+    /* Reveal animation on regenerate */
+    @keyframes pop { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .password-field.animate .char { animation: pop .32s ease both; }
+
+    .copy {
+      position: absolute;
+      top: 11px;
+      right: 11px;
+      width: 40px; height: 40px;
+      border: 1px solid var(--panel-line);
+      background: rgba(255,255,255,.05);
+      border-radius: 11px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      transition: color .18s, background .18s, border-color .18s, transform .1s;
+    }
+    .copy:hover { color: var(--ink); background: rgba(255,255,255,.1); border-color: rgba(255,255,255,.2); }
+    .copy:active { transform: scale(0.9); }
+    .copy.copied { color: var(--strong); border-color: var(--strong); background: rgba(52,226,176,.12); }
+    .copy svg { width: 17px; height: 17px; }
+
+    /* Strength */
+    .strength { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+    .seg { display: flex; gap: 5px; flex: 1; }
+    .seg i {
+      height: 6px; flex: 1; border-radius: 5px;
+      background: rgba(255,255,255,.08);
+      transition: background .35s ease;
+    }
+    #strengthText { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.03em; min-width: 58px; text-align: right; color: var(--muted); }
+
+    /* Length */
+    .row-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .row-head label { font-size: 0.82rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .len-input {
+      font-family: "SF Mono", "Consolas", ui-monospace, monospace;
+      font-size: 1.05rem; font-weight: 700;
+      color: var(--ink);
+      background: rgba(124,92,255,.16);
+      border: 1px solid rgba(124,92,255,.35);
+      border-radius: 10px;
+      width: 62px; padding: 6px 8px;
+      text-align: center;
+      outline: none;
+      -moz-appearance: textfield;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .len-input::-webkit-outer-spin-button, .len-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .len-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(124,92,255,.28); }
+
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      width: 100%; height: 8px; border-radius: 6px;
+      background: var(--track, rgba(255,255,255,.1));
+      outline: none; cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0 0 6px var(--accent) inset, 0 4px 12px rgba(0,0,0,.5);
+      transition: transform .12s;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.14); }
+    input[type="range"]::-webkit-slider-thumb:active { transform: scale(1.22); }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px; height: 16px; border-radius: 50%;
+      background: #fff; border: 4px solid var(--accent);
+      box-shadow: 0 4px 12px rgba(0,0,0,.5); cursor: pointer;
+    }
+
+    .control-block { margin-bottom: 24px; }
+
+    /* Toggle chips */
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 26px; }
+    .chip {
+      display: flex; align-items: center; gap: 11px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--panel-line);
+      background: var(--field);
+      cursor: pointer; user-select: none;
+      font-size: 0.86rem; font-weight: 500;
+      transition: border-color .18s, background .18s, transform .1s;
+    }
+    .chip:hover { border-color: rgba(255,255,255,.2); }
+    .chip:active { transform: scale(0.98); }
+    .chip .box {
+      position: relative;
+      width: 22px; height: 22px; flex: 0 0 auto;
+      border-radius: 8px;
+      border: 2px solid rgba(255,255,255,.22);
+      background: rgba(255,255,255,.03);
+      display: grid; place-items: center;
+      transition: border-color .2s, background .2s;
+    }
+    .chip:hover .box { border-color: rgba(255,255,255,.4); }
+    .chip .box svg {
+      width: 13px; height: 13px; color: #fff;
+      stroke-dasharray: 20;
+      stroke-dashoffset: 20;
+      transition: stroke-dashoffset .28s ease .05s;
+    }
+    .chip input { position: absolute; opacity: 0; pointer-events: none; }
+    .chip:has(input:checked) { border-color: rgba(124,92,255,.5); background: rgba(124,92,255,.1); }
+    .chip:has(input:checked) .box {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+    }
+    .chip:has(input:checked) .box svg { stroke-dashoffset: 0; }
+    .chip .tag { font-family: ui-monospace, "SF Mono", monospace; font-size: 0.7rem; color: var(--muted); margin-left: auto; }
+
+    /* Generate */
+    .gen-btn {
+      width: 100%; padding: 16px;
+      font-size: 1rem; font-weight: 700;
+      color: #fff; border: none; border-radius: 15px;
+      cursor: pointer;
+      background: linear-gradient(120deg, var(--accent), var(--accent-2));
+      background-size: 180% 180%;
+      box-shadow: 0 10px 24px -12px rgba(124,92,255,.55);
+      transition: transform .1s, box-shadow .25s, background-position .5s;
+      display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .gen-btn:hover { background-position: 100% 0; box-shadow: 0 14px 28px -14px rgba(34,211,238,.5); }
+    .gen-btn:active { transform: scale(0.985); }
+    .gen-btn svg { width: 18px; height: 18px; transition: transform .5s ease; }
+    .gen-btn:hover svg { transform: rotate(180deg); }
+
+    .foot { margin-top: 18px; text-align: center; font-size: 0.72rem; color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .foot svg { width: 12px; height: 12px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; z-index: 5;
+      bottom: 30px; left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(14, 16, 30, 0.92);
+      border: 1px solid var(--panel-line);
+      color: #fff; padding: 11px 20px;
+      border-radius: 12px; font-size: 0.85rem; font-weight: 500;
+      backdrop-filter: blur(10px);
+      opacity: 0; pointer-events: none;
+      transition: opacity .22s, transform .22s;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast svg { width: 15px; height: 15px; color: var(--strong); }
+
+    @media (max-width: 400px) {
+      .options { grid-template-columns: 1fr; }
+      .card { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="b1"></span><span class="b2"></span><span class="b3"></span>
+  </div>
+
+  <main class="card">
+    <div class="head">
+      <span class="logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </span>
+      <div>
+        <h1>Password Generator</h1>
+        <p>Cryptographically secure · 100% in-browser</p>
+      </div>
+    </div>
+
+    <div class="output">
+      <div class="password-field" id="password" tabindex="0" role="textbox" aria-readonly="true" aria-label="Generated password"></div>
+      <button class="copy" id="copyBtn" title="Copy to clipboard" aria-label="Copy password">
+        <svg id="copyIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="9" y="9" width="13" height="13" rx="2"></rect>
+          <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="strength">
+      <div class="seg">
+        <i data-seg="1"></i><i data-seg="2"></i><i data-seg="3"></i><i data-seg="4"></i>
+      </div>
+      <span id="strengthText">—</span>
+    </div>
+
+    <div class="control-block">
+      <div class="row-head">
+        <label for="length">Length</label>
+        <input type="number" id="lengthInput" class="len-input" min="6" max="32" value="16" aria-label="Password length">
+      </div>
+      <input type="range" id="length" min="6" max="32" value="16" step="1">
+    </div>
+
+    <div class="options">
+      <label class="chip">
+        <input type="checkbox" id="uppercase" checked>
+        <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+        Uppercase <span class="tag">A-Z</span>
+      </label>
+      <label class="chip">
+        <input type="checkbox" id="lowercase" checked>
+        <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+        Lowercase <span class="tag">a-z</span>
+      </label>
+      <label class="chip">
+        <input type="checkbox" id="numbers" checked>
+        <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+        Numbers <span class="tag">0-9</span>
+      </label>
+      <label class="chip">
+        <input type="checkbox" id="symbols" checked>
+        <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+        Symbols <span class="tag">!@#$</span>
+      </label>
+    </div>
+
+    <button class="gen-btn" id="generateBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 4v6h-6"></path>
+        <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+      </svg>
+      Generate Password
+    </button>
+
+    <div class="foot">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+      Never stored, never transmitted
+    </div>
+  </main>
+
+  <div class="toast" id="toast">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    Copied to clipboard
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const MIN = 6, MAX = 32;
+
+      const CHARSETS = {
+        uppercase: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+        lowercase: "abcdefghijklmnopqrstuvwxyz",
+        numbers: "0123456789",
+        symbols: "!@#$%^&*()-_=+[]{};:,.<>?"
+      };
+      const NUMS = new Set("0123456789");
+      const SYMS = new Set(CHARSETS.symbols);
+
+      const els = {
+        password: document.getElementById("password"),
+        copyBtn: document.getElementById("copyBtn"),
+        copyIcon: document.getElementById("copyIcon"),
+        segs: Array.from(document.querySelectorAll(".seg i")),
+        strengthText: document.getElementById("strengthText"),
+        length: document.getElementById("length"),
+        lengthInput: document.getElementById("lengthInput"),
+        generateBtn: document.getElementById("generateBtn"),
+        toast: document.getElementById("toast")
+      };
+      const toggles = {
+        uppercase: document.getElementById("uppercase"),
+        lowercase: document.getElementById("lowercase"),
+        numbers: document.getElementById("numbers"),
+        symbols: document.getElementById("symbols")
+      };
+
+      const COPY_ICON = els.copyIcon.innerHTML;
+      const CHECK_ICON = '<polyline points="20 6 9 17 4 12"></polyline>';
+
+      // Unbiased random integer in [0, max) via rejection sampling.
+      function randomInt(max) {
+        const limit = Math.floor(0x100000000 / max) * max;
+        const buf = new Uint32Array(1);
+        let x;
+        do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= limit);
+        return x % max;
+      }
+      function pick(chars) { return chars[randomInt(chars.length)]; }
+      function shuffle(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = randomInt(i + 1);
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      }
+      function activeCategories() {
+        return Object.keys(CHARSETS).filter((k) => toggles[k].checked);
+      }
+      function currentLength() { return parseInt(els.length.value, 10); }
+
+      function render(password) {
+        const frag = document.createDocumentFragment();
+        for (const ch of password) {
+          const s = document.createElement("span");
+          s.className = "char" + (NUMS.has(ch) ? " num" : SYMS.has(ch) ? " sym" : "");
+          s.textContent = ch;
+          frag.appendChild(s);
+        }
+        els.password.textContent = "";
+        els.password.appendChild(frag);
+        // retrigger reveal animation
+        els.password.classList.remove("animate");
+        void els.password.offsetWidth;
+        els.password.classList.add("animate");
+      }
+
+      function generate() {
+        const length = currentLength();
+        const active = activeCategories();
+        if (active.length === 0) return;
+
+        const pool = active.map((k) => CHARSETS[k]).join("");
+        const chars = [];
+        active.forEach((k) => chars.push(pick(CHARSETS[k])));
+        for (let i = chars.length; i < length; i++) chars.push(pick(pool));
+
+        const password = shuffle(chars).slice(0, length).join("");
+        render(password);
+        updateStrength(password.length, active.length);
+      }
+
+      function updateStrength(len, variety) {
+        let score = 0;
+        if (len >= 8) score++;
+        if (len >= 12) score++;
+        if (len >= 16) score++;
+        if (len >= 24) score++;
+        score += variety - 1;
+
+        let level, color, lit;
+        if (score <= 2) { level = "Weak"; color = "var(--weak)"; lit = 1; }
+        else if (score <= 4) { level = "Fair"; color = "var(--medium)"; lit = 2; }
+        else if (score <= 5) { level = "Strong"; color = "var(--strong)"; lit = 3; }
+        else { level = "Elite"; color = "var(--strong)"; lit = 4; }
+
+        els.segs.forEach((seg, i) => {
+          seg.style.background = i < lit ? color : "rgba(255,255,255,.08)";
+        });
+        els.strengthText.textContent = level;
+        els.strengthText.style.color = color;
+      }
+
+      function syncFromSlider() { els.lengthInput.value = els.length.value; generate(); }
+      function clampInput() {
+        let v = parseInt(els.lengthInput.value, 10);
+        if (isNaN(v)) v = MIN;
+        v = Math.min(MAX, Math.max(MIN, v));
+        els.lengthInput.value = v;
+        els.length.value = v;
+        generate();
+      }
+
+      els.length.addEventListener("input", syncFromSlider);
+      els.lengthInput.addEventListener("input", function () {
+        const v = parseInt(this.value, 10);
+        if (!isNaN(v) && v >= MIN && v <= MAX) { els.length.value = v; generate(); }
+      });
+      els.lengthInput.addEventListener("blur", clampInput);
+      els.lengthInput.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { clampInput(); this.blur(); }
+      });
+
+      Object.keys(toggles).forEach((key) => {
+        toggles[key].addEventListener("change", function () {
+          if (activeCategories().length === 0) { this.checked = true; return; }
+          generate();
+        });
+      });
+
+      els.generateBtn.addEventListener("click", generate);
+
+      let toastTimer, iconTimer;
+      async function copyPassword() {
+        const text = els.password.textContent;
+        if (!text) return;
+        try { await navigator.clipboard.writeText(text); }
+        catch (e) {
+          const ta = document.createElement("textarea");
+          ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.select();
+          try { document.execCommand("copy"); } catch (_) {}
+          document.body.removeChild(ta);
+        }
+        els.copyBtn.classList.add("copied");
+        els.copyIcon.innerHTML = CHECK_ICON;
+        els.toast.classList.add("show");
+        clearTimeout(toastTimer); clearTimeout(iconTimer);
+        toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1500);
+        iconTimer = setTimeout(() => {
+          els.copyBtn.classList.remove("copied");
+          els.copyIcon.innerHTML = COPY_ICON;
+        }, 1500);
+      }
+      els.copyBtn.addEventListener("click", copyPassword);
+
+      generate();
+    })();
+  </script>
+</body>
+</html>
